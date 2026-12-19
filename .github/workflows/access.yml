@@ -1,0 +1,39 @@
+name: Platoon transfer
+on:
+  push:
+    paths:
+      - '*.ps1'
+      - '*.sh'
+      - '.github/workflows/access.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  directory:
+    name: Samba AD and SMB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Move Alex and check both platoons
+        run: |
+          docker run --rm --hostname dc1 --add-host dc1.ridge.test:127.0.0.1 \
+            -i debian:bookworm-slim bash -s < domain.sh
+  windows:
+    name: Windows Server 2022 share and NTFS
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Exchange delegation against offline examples
+        shell: pwsh
+        run: ./exchange.ps1
+      - name: Repeat with local users and fresh Windows logons
+        shell: pwsh
+        run: ./windows.ps1
