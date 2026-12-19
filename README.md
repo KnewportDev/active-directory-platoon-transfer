@@ -2,7 +2,7 @@
 
 **The old folder still opened.** Alex Reed had moved from 1st to 2nd Platoon in Active Directory, but the account could still read 1st Platoon's files. Moving the account changed where it appeared in the directory. The old security group still granted access.
 
-The ticket was to give Alex read access to 2nd Platoon's files, remove 1st Platoon's access and switch the shared inbox for desk duty. Jo Park stayed in 1st Platoon. Both are regular users. Fort Ridgeline, the units, accounts and records are fictional.
+The ticket was to give Alex read access to 2nd Platoon's files, revoke Alex's access to the old files and switch the shared inbox for desk duty. Jo Park stayed in 1st Platoon. Both are regular users. Fort Ridgeline, the units, accounts and records are fictional.
 
 ## What happened at each step
 
@@ -17,7 +17,7 @@ I opened a known file called `marker.txt` through a fresh SMB session for each c
 
 Alex couldn't write to the new folder. Jo could still read the old file and couldn't open the new one. That last check matters. Without Jo, a broken share could look like a successful transfer.
 
-[See the recorded results](results.md) · [Open the GitHub Actions run](https://github.com/KnewportDev/active-directory-platoon-transfer/actions/runs/50510956922)
+[See the recorded results](results.md) · [Open the GitHub Actions run](https://github.com/KnewportDev/active-directory-platoon-transfer/actions/runs/50511329151)
 
 ## Directory and permissions
 
@@ -36,7 +36,9 @@ Each account belongs to a global security group for its role. The role belongs t
 
 ## Shared mailbox
 
-Alex's desk duty includes sorting messages. The [Exchange Online and Outlook guide](exchange.md) shows how to remove the old mailbox delegation, grant Full Access on the new inbox and check both accounts in Outlook. Neither account needs permission to send as the platoon. The [PowerShell check](exchange.ps1) passed ten offline cases using fictional Exchange permission lists.
+**[Shared inbox access](mail.sh)** ran on a separate Dovecot server over IMAP. After the move, Alex opened `ridge-a-p2` and read its marker message. Opening `ridge-a-p1` returned `NO [NOPERM]`. Jo opened `ridge-a-p1` and was denied access to `ridge-a-p2`. [All eight inbox checks](results.md#opening-shared-inboxes) used fresh logins.
+
+**Exchange and Outlook.** Alex's desk duty includes sorting messages. The [Exchange Online and Outlook guide](exchange.md) shows how to remove the old mailbox delegation, grant Full Access on the new inbox and check both accounts in Outlook. Neither account needs permission to send as the platoon. The [PowerShell check](exchange.ps1) passed ten offline cases using fictional Exchange permission lists.
 
 ## Repeat the checks
 
@@ -49,6 +51,10 @@ docker run --rm --hostname dc1 --add-host dc1.ridge.test:127.0.0.1 \
   -i debian:bookworm-slim bash -s < domain.sh
 ```
 
-For a mistaken transfer, confirm the correct assignment, remove the new role, restore the approved prior role and OU, then reconcile the mailbox separately. Repeat both users' checks with fresh sign-ins before closing the ticket.
+For the independent mail exercise, run `docker run --rm --hostname mail -i debian:bookworm-slim bash -s < mail.sh`. Mail stays on the container's loopback interface.
+
+## If the transfer was entered by mistake
+
+Confirm the correct assignment, remove the new role, restore the approved prior role and OU, then reconcile the mailbox separately. Repeat both users' checks with fresh sign-ins before closing the ticket.
 
 [Microsoft's guide to Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups)
