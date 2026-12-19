@@ -37,3 +37,13 @@ jobs:
       - name: Repeat with local users and fresh Windows logons
         shell: pwsh
         run: ./windows.ps1
+  mail:
+    name: Shared inboxes over IMAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Open each shared inbox as both users
+        run: docker run --rm --hostname mail -i debian:bookworm-slim bash -s < mail.sh
